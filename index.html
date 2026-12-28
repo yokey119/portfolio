@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f5f7" />
+  <title>杨烨宁 · 视觉作品集</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --field: #ececef;
+      --fg: #111111;
+      --fg-secondary: #424245;
+      --fg-muted: #7a7a80;
+      --hairline: rgba(17, 17, 17, 0.10);
+      --hairline-strong: rgba(17, 17, 17, 0.16);
+      --glass: rgba(255, 255, 255, 0.78);
+      --radius-card: 18px;
+      --radius-xl: 24px;
+      --radius-pill: 999px;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --shadow-soft: 0 12px 32px rgba(0, 0, 0, 0.05);
+      --shadow-card: 0 20px 48px rgba(0, 0, 0, 0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Right-edge scroll tick ruler */
+    .edge-ruler {
+      position: fixed;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      pointer-events: none;
+      opacity: 0.65;
+    }
+    .ruler-tick {
+      height: 1.5px; width: 6px; border-radius: 2px; background: #c8c8ce;
+      transition: width 0.25s var(--ease-out), background 0.25s;
+    }
+    .ruler-tick.major { width: 11px; }
+    .ruler-tick.active { width: 16px; background: var(--fg); }
+
+    /* TOP NAV */
+    .nav-wrap {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 0; right: 0; z-index: 60;
+      display: flex; justify-content: center; padding: 0 12px;
+      transition: transform 0.45s var(--ease-out), opacity 0.35s ease;
+    }
+    .nav-wrap.is-hidden {
+      transform: translateY(calc(-100% - 22px));
+      opacity: 0; pointer-events: none;
+    }
+    .nav-pill {
+      display: inline-flex; align-items: center; gap: 2px;
+      padding: 5px 6px; border-radius: var(--radius-pill);
+      background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+      max-width: 100%; overflow-x: auto; scrollbar-width: none;
+    }
+    .nav-pill::-webkit-scrollbar { display: none; }
+    .nav-brand {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; font-size: 13px; font-weight: 700;
+      color: var(--fg); text-decoration: none; letter-spacing: -0.01em; white-space: nowrap;
+    }
+    .dot-mono { width: 6px; height: 6px; border-radius: 50%; background: var(--fg); flex-shrink: 0; }
+    .nav-links { display: flex; align-items: center; gap: 1px; }
+    .nav-links a {
+      font-size: 12px; font-weight: 500; color: var(--fg-muted);
+      text-decoration: none; padding: 6px 9px; border-radius: var(--radius-pill);
+      transition: background 0.2s, color 0.2s; white-space: nowrap;
+    }
+    .nav-links a:hover { background: var(--fg); color: #fff; }
+
+    /* LEFT-SIDE FLOATING NAV */
+    .side-nav {
+      position: fixed;
+      left: 6px; top: 50%; z-index: 58;
+      transform: translate3d(-120%, -50%, 0);
+      opacity: 0; pointer-events: none;
+      transition: transform 0.5s var(--ease-out), opacity 0.35s ease;
+      display: flex; flex-direction: column; gap: 3px;
+      padding: 5px 4px; border-radius: 18px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--hairline); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.07);
+    }
+    .side-nav.is-visible {
+      transform: translate3d(0, -50%, 0);
+      opacity: 1; pointer-events: auto;
+    }
+    .side-nav a {
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      text-decoration: none; color: var(--fg-muted);
+      font-size: 10px; font-weight: 600; letter-spacing: -0.01em;
+      padding: 6px 5px; border-radius: 12px;
+      transition: background 0.22s var(--ease-out), color 0.22s;
+      white-space: nowrap;
+    }
+    .side-nav a .sn-dot { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.45; display: none; }
+    .side-nav a .sn-label { display: none; }
+    .side-nav a .sn-short { display: inline; }
+    .side-nav a.active { background: var(--fg); color: #ffffff; }
+    .side-nav a:hover:not(.active) { background: rgba(17, 17, 17, 0.06); color: var(--fg); }
+    @media (min-width: 820px) {
+      .side-nav { left: 22px; padding: 8px 7px; border-radius: 22px; gap: 4px; }
+      .side-nav a { justify-content: flex-start; font-size: 12px; padding: 8px 13px; border-radius: 14px; }
+      .side-nav a .sn-dot { display: inline-block; }
+      .side-nav a .sn-label { display: inline; }
+      .side-nav a .sn-short { display: none; }
+      .side-nav a.active .sn-dot { opacity: 1; }
+    }
+
+    /* Mobile-first container (clean breathing gap from left side-nav) */
+    .shell {
+      width: 100%; max-width: 480px; margin: 0 auto;
+      padding: 0 16px 0 54px;
+    }
+    @media (min-width: 820px) {
+      .shell { max-width: 960px; padding: 0 36px 0 112px; }
+      .edge-ruler { right: 16px; }
+    }
+
+    /* Upward 3D Scroll Reveal */
+    .reveal-up {
+      opacity: 0;
+      transform: perspective(900px) translate3d(0, 34px, -20px) rotateX(8deg);
+      transform-origin: 50% 100%;
+      transition: transform 0.78s var(--ease-out), opacity 0.65s ease;
+      will-change: transform, opacity;
+    }
+    .reveal-up.is-in {
+      opacity: 1;
+      transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg);
+    }
+
+    /* ============================================================
+       HERO — Balanced Full-Field Tumbling Cards + Lower CTA + Larger Skills
+       ============================================================ */
+    .hero-flight {
+      position: relative;
+      min-height: 100svh; width: 100%; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: max(76px, calc(env(safe-area-inset-top) + 64px)) 20px max(26px, env(safe-area-inset-bottom));
+      background: var(--bg); isolation: isolate;
+    }
+    @media (min-width: 820px) { .hero-flight { padding: 92px 48px 38px; } }
+
+    .flight-stage {
+      position: absolute; inset: 0;
+      perspective: 1100px; transform-style: preserve-3d;
+      pointer-events: none; overflow: hidden; z-index: 1;
+    }
+    .fly-card {
+      position: absolute; left: 50%; top: 50%;
+      border-radius: 8px; overflow: hidden; background: #ffffff;
+      border: 1px solid rgba(17, 17, 17, 0.08);
+      transform-style: preserve-3d; will-change: transform, opacity;
+      backface-visibility: visible;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14);
+    }
+    .fly-card.is-far { filter: blur(1.5px); box-shadow: 0 10px 22px rgba(0, 0, 0, 0.09); }
+    .fly-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .hero-top-row {
+      position: relative; z-index: 6;
+      width: 100%; max-width: 1220px; margin: 0 auto;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+    }
+    .hero-title-lockup { text-align: left; display: flex; flex-direction: column; align-items: flex-start; }
+    .hero-h1 {
+      font-size: clamp(34px, 9.4vw, 76px);
+      font-weight: 700; line-height: 1.02; letter-spacing: -0.04em;
+      color: #111111; text-shadow: 0 2px 22px rgba(245, 245, 247, 0.94);
+    }
+    .hero-h1-sub {
+      margin-top: 6px; font-size: clamp(13px, 3.6vw, 22px);
+      font-weight: 600; letter-spacing: -0.02em; color: #111111;
+      opacity: 0.78; text-shadow: 0 1px 14px rgba(245, 245, 247, 0.96);
+    }
+
+    .hero-skills-index {
+      text-align: right; display: flex; flex-direction: column;
+      align-items: flex-end; gap: 6px; padding-top: 2px; flex-shrink: 0;
+    }
+    .skill-row {
+      font-family: inherit;
+      font-size: clamp(12px, 3.2vw, 15.5px);
+      font-weight: 600; letter-spacing: -0.02em; line-height: 1.32;
+      color: #111111; padding: 3px 9px; border-radius: 7px;
+      background: rgba(245, 245, 247, 0.72);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      white-space: nowrap;
+    }
+    .skill-row span { color: var(--fg-muted); font-weight: 400; margin: 0 5px; }
+
+    .hero-lower-stack {
+      position: relative; z-index: 6;
+      width: 100%; max-width: 1220px; margin: auto auto 0;
+      display: flex; flex-direction: column; gap: 20px; padding-top: 36px;
+    }
+    .hero-center-cta { display: flex; justify-content: center; align-items: center; }
+    .hero-center-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 28px; border-radius: var(--radius-pill);
+      background: #111111; color: #b4b4bc;
+      font-size: 13.5px; font-weight: 500; letter-spacing: 0.04em;
+      text-decoration: none; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
+      transition: transform 0.22s var(--ease-out), color 0.2s, background 0.2s;
+    }
+    .hero-center-btn:hover { color: #ffffff; background: #1f1f22; }
+    .hero-center-btn:active { transform: scale(0.96); }
+    .scroll-cue-arrow { display: inline-block; animation: bobDown 1.6s ease-in-out infinite; }
+    @keyframes bobDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+
+    .hero-foot-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding-top: 12px; border-top: 1px solid var(--hairline); flex-wrap: wrap;
+    }
+    .hero-mini-stats {
+      display: flex; gap: 14px; font-size: 12px; font-weight: 700; color: var(--fg);
+      background: rgba(255, 255, 255, 0.76); backdrop-filter: blur(8px);
+      padding: 6px 12px; border-radius: var(--radius-pill); border: 1px solid var(--hairline);
+    }
+    .hero-mini-stats span em { font-style: normal; color: var(--fg-muted); font-weight: 500; margin-left: 3px; }
+
+    /* Section Headers */
+    .sec { padding: 38px 0; }
+    .sec-head-row {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 12px; margin-bottom: 6px;
+    }
+    .sec-kicker {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+      color: var(--fg-muted); text-transform: uppercase; margin-bottom: 6px;
+    }
+    .sec-title {
+      font-size: clamp(24px, 6.8vw, 38px);
+      font-weight: 700; letter-spacing: -0.03em; line-height: 1.08;
+    }
+    .sec-counter {
+      font-size: 12px; font-weight: 600; color: var(--fg-muted);
+      letter-spacing: 0.08em; padding-bottom: 4px;
+    }
+    .sec-note { font-size: 12.5px; color: var(--fg-muted); margin-bottom: 16px; line-height: 1.5; }
+
+    /* ============================================================
+       SHARED 3D STAGE & MONOCHROME CARD SYSTEM (01 Fields & 04 Rolls)
+       ============================================================ */
+    .light-stage-wrap {
+      position: relative; padding: 4px 0 8px; touch-action: pan-y;
+    }
+    .stage-deck {
+      position: relative; height: 472px;
+      perspective: 1150px; transform-style: preserve-3d;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    @media (min-width: 820px) { .stage-deck { height: 536px; } }
+
+    .reel-card, .roll-card {
+      position: absolute;
+      width: min(86%, 306px); height: 444px;
+      border-radius: var(--radius-card); overflow: hidden;
+      background: var(--surface); border: 1px solid rgba(17, 17, 17, 0.13);
+      box-shadow: var(--shadow-card);
+      transition: transform 0.78s var(--ease-out), opacity 0.55s ease, filter 0.55s ease, box-shadow 0.55s ease;
+      will-change: transform, opacity, filter;
+      display: flex; flex-direction: column; cursor: pointer;
+    }
+    @media (min-width: 820px) { .reel-card, .roll-card { width: 330px; height: 496px; } }
+
+    .reel-video-box { position: relative; flex: 1; background: #111113; overflow: hidden; }
+    .reel-video-box video { width: 100%; height: 100%; object-fit: contain; display: block; background: #111113; }
+    .reel-card:not(.is-active) video { pointer-events: none; }
+
+    .roll-photo-box { position: relative; flex: 1; background: #e8e8ec; overflow: hidden; }
+    .roll-photo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .roll-card.is-active .roll-photo-box { cursor: zoom-in; }
+
+    .reel-meta {
+      padding: 13px 15px 14px; background: var(--surface);
+      border-top: 1px solid var(--hairline);
+    }
+    .reel-meta-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 5px;
+    }
+    .reel-meta h3 { font-size: 14.5px; font-weight: 700; color: var(--fg); letter-spacing: -0.01em; }
+    .reel-badge {
+      font-size: 10.5px; font-weight: 600; color: var(--fg);
+      background: var(--field); border: 1px solid rgba(17, 17, 17, 0.08);
+      padding: 2px 8px; border-radius: var(--radius-pill); white-space: nowrap;
+    }
+    .reel-meta p { font-size: 11.5px; color: var(--fg-muted); line-height: 1.48; }
+
+    .reel-controls { margin-top: 10px; display: flex; align-items: center; gap: 6px; }
+    .reel-tabs {
+      display: flex; gap: 6px; flex: 1;
+      overflow-x: auto; padding: 0 16px 2px 0; scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+      mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    }
+    @media (min-width: 820px) {
+      .reel-tabs { padding-right: 0; -webkit-mask-image: none; mask-image: none; }
+    }
+    .reel-tabs::-webkit-scrollbar { display: none; }
+    .reel-tab {
+      flex: 0 0 auto;
+      border: 1px solid var(--hairline); background: var(--surface); color: var(--fg-muted);
+      font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 12px;
+      cursor: pointer; transition: all 0.25s var(--ease-out); white-space: nowrap; text-align: center;
+    }
+    @media (min-width: 820px) { .reel-tab { flex: 1; } }
+    .reel-tab.active {
+      background: var(--fg); color: #fff; border-color: var(--fg);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+    }
+    .swipe-hint {
+      text-align: center; font-size: 11.5px; color: var(--fg-muted); margin-top: 8px;
+    }
+
+    /* ============================================================
+       UNIFIED 02 & 03 SHOWCASE CARDS (Identical Icon Size & Aligned Black Buttons!)
+       ============================================================ */
+    .showcase-row-card {
+      margin-top: 12px;
+      background: var(--surface);
+      border: 1px solid rgba(17, 17, 17, 0.13);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .showcase-row-card.is-compact-row {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    @media (min-width: 820px) {
+      .showcase-row-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px 28px;
+        min-height: 110px;
+      }
+    }
+    .showcase-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .unified-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      object-fit: contain;
+      background: #ffffff;
+      border: 1px solid var(--hairline);
+      flex-shrink: 0;
+      display: block;
+    }
+    .unified-icon.is-cover { object-fit: cover; }
+    .unified-icon.is-zoom { cursor: zoom-in; padding: 2px; }
+    .showcase-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .showcase-title-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .showcase-title-group h3 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .mini-status {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--fg-muted);
+      background: var(--field);
+      border: 1px solid var(--hairline);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+    .showcase-sub {
+      font-size: 12.5px;
+      color: var(--fg-muted);
+    }
+    .showcase-domain {
+      font-size: 12.5px;
+      color: var(--fg-muted);
+      text-decoration: none;
+      letter-spacing: 0.01em;
+      transition: color 0.2s;
+    }
+    .showcase-domain:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+
+    /* Right group */
+    .showcase-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 14px;
+    }
+    .qr-direct-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .qr-direct-btn {
+      background: #ffffff;
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 5px;
+      cursor: zoom-in;
+      transition: border-color 0.2s, transform 0.2s;
+      display: block;
+    }
+    .qr-direct-btn:hover { border-color: var(--fg); transform: scale(1.03); }
+    .qr-direct-btn img {
+      width: 68px;
+      height: 68px;
+      display: block;
+      border-radius: 6px;
+    }
+    .btn-col {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      flex: 1;
+    }
+    @media (min-width: 820px) {
+      .btn-col { flex: 0 0 206px; width: 206px; }
+    }
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--fg);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 0;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.2s var(--ease-out), background 0.2s;
+    }
+    .btn-pill:active { transform: scale(0.97); }
+    .btn-pill:hover { background: #2c2c30; }
+    .qr-hint-line {
+      font-size: 11px;
+      color: var(--fg-muted);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* Copyright notice bar below 04 AI Portraits */
+    .copyright-bar {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      font-size: 12px;
+      color: var(--fg-secondary);
+      text-align: center;
+      flex-wrap: wrap;
+    }
+    .copyright-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--fg);
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.02em;
+    }
+
+    /* ============================================================
+       FOOTER — Both Buttons Invert to Pure Black on Hover/Click
+       ============================================================ */
+    .foot { padding: 24px 0 56px; }
+    .foot-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--hairline-strong);
+      border-radius: 26px;
+      padding: 28px 22px 24px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.05);
+    }
+    @media (min-width: 820px) { .foot-card { padding: 40px 42px 32px; } }
+    .foot-top {
+      display: flex; flex-direction: column; gap: 18px;
+      padding-bottom: 22px; border-bottom: 1px solid var(--hairline);
+    }
+    @media (min-width: 820px) {
+      .foot-top { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+    }
+    .foot-kicker {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+      color: var(--fg-muted); text-transform: uppercase; margin-bottom: 8px;
+    }
+    .foot-title {
+      font-size: clamp(26px, 7vw, 40px);
+      font-weight: 700; letter-spacing: -0.035em; line-height: 1.06; color: var(--fg);
+    }
+    .foot-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .contact-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 18px; border-radius: var(--radius-pill);
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      background: var(--bg); color: var(--fg); border: 1px solid var(--hairline-strong);
+      transition: transform 0.2s var(--ease-out), background 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+    }
+    .contact-btn:hover, .contact-btn:active, .contact-btn.is-copied {
+      background: #111111; color: #ffffff; border-color: #111111;
+    }
+    .contact-btn:active { transform: scale(0.97); }
+    .contact-btn .copy-hint { font-size: 11px; opacity: 0.62; font-weight: 500; }
+
+    .foot-meta-row {
+      padding-top: 16px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-size: 12px; color: var(--fg-muted);
+    }
+    .back-top {
+      color: var(--fg); text-decoration: none; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+
+    /* Lightbox / QR Modal */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(10, 10, 12, 0.90);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; padding: 20px; cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 90vw; max-height: 76vh; border-radius: 16px;
+      background: #ffffff; padding: 10px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+    .lightbox.is-photo img { padding: 0; background: transparent; }
+    .lb-cap {
+      color: #fff; font-size: 13px; text-align: center;
+      background: rgba(255, 255, 255, 0.14); backdrop-filter: blur(10px);
+      padding: 8px 16px; border-radius: var(--radius-pill); max-width: 90vw;
+    }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--fg); color: #fff; font-size: 13px;
+      padding: 9px 16px; border-radius: var(--radius-pill);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 120;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="edge-ruler" id="edge-ruler" aria-hidden="true"></div>
+
+  <!-- Top Floating Glass Pill Nav -->
+  <div class="nav-wrap" id="nav-wrap">
+    <nav class="nav-pill" aria-label="主导航">
+      <a class="nav-brand" href="#top"><span class="dot-mono"></span>杨烨宁</a>
+      <div class="nav-links">
+        <a href="#videos">视频</a>
+        <a href="#website">官网</a>
+        <a href="#emoji">表情包</a>
+        <a href="#ai-art">AI 生图</a>
+        <a href="#contact">联系</a>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Left-Edge Floating Navigation Dock -->
+  <nav class="side-nav" id="side-nav" aria-label="侧边导航">
+    <a href="#top" data-sec="top"><span class="sn-dot"></span><span class="sn-label">顶部</span><span class="sn-short">顶</span></a>
+    <a href="#videos" data-sec="videos" class="active"><span class="sn-dot"></span><span class="sn-label">01 视频</span><span class="sn-short">01</span></a>
+    <a href="#website" data-sec="website"><span class="sn-dot"></span><span class="sn-label">02 官网</span><span class="sn-short">02</span></a>
+    <a href="#emoji" data-sec="emoji"><span class="sn-dot"></span><span class="sn-label">03 表情</span><span class="sn-short">03</span></a>
+    <a href="#ai-art" data-sec="ai-art"><span class="sn-dot"></span><span class="sn-label">04 AI 图</span><span class="sn-short">04</span></a>
+    <a href="#contact" data-sec="contact"><span class="sn-dot"></span><span class="sn-label">05 联系</span><span class="sn-short">联</span></a>
+  </nav>
+
+  <!-- FULL-SCREEN 3D TUMBLING FLIGHT HERO -->
+  <section class="hero-flight" id="top">
+    <div class="flight-stage" id="flight-stage" aria-hidden="true"></div>
+
+    <div class="hero-top-row">
+      <div class="hero-title-lockup">
+        <h1 class="hero-h1">杨烨宁<br />视觉作品</h1>
+        <div class="hero-h1-sub">视频 · 视觉作品集</div>
+      </div>
+
+      <div class="hero-skills-index" aria-label="核心技能">
+        <div class="skill-row">Blender<span>/</span>After Effects</div>
+        <div class="skill-row">AI 生图<span>/</span>Photoshop</div>
+        <div class="skill-row">剪映<span>/</span>网页开发</div>
+        <div class="skill-row">新媒体运营<span>/</span>品牌 PR</div>
+      </div>
+    </div>
+
+    <div class="hero-lower-stack">
+      <div class="hero-center-cta">
+        <a class="hero-center-btn" href="#videos">
+          <span>往下翻看作品</span>
+          <span class="scroll-cue-arrow">↓</span>
+        </a>
+      </div>
+
+      <div class="hero-foot-bar">
+        <div class="hero-mini-stats">
+          <span>2w+<em>全网粉丝</em></span>
+          <span>50+<em>品牌合作</em></span>
+          <span>380+<em>贴纸资产</em></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="shell">
+    <!-- 01 · VIDEOS (Fields 场域 · Auto-Advance Next Video on End!) -->
+    <section class="sec reveal-up" id="videos">
+      <div class="sec-head-row">
+        <div>
+          <div class="sec-kicker">01 · MOTION REELS</div>
+          <h2 class="sec-title">视频</h2>
+        </div>
+        <span class="sec-counter" id="reel-counter">01 / 05</span>
+      </div>
+      <p class="sec-note">画面由个人使用 AE 与 Blender 独立建模渲染完成，配乐结合 AI 辅助创作。</p>
+
+      <div class="light-stage-wrap" id="kinetic-stage">
+        <div class="stage-deck" id="stage-deck">
+          <article class="reel-card is-active" data-reel="0">
+            <div class="reel-video-box">
+              <video controls playsinline webkit-playsinline x5-video-player-type="h5" preload="metadata" poster="./assets/images/work_01_thumb.jpg">
+                <source src="./assets/videos/work_01.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <div class="reel-meta">
+              <div class="reel-meta-top">
+                <h3>01 一秒对齐</h3>
+                <span class="reel-badge">AE · Blender</span>
+              </div>
+              <p>实时人像轮廓叠加与绿灯对齐引导，一秒锁定构图随手出片。</p>
+            </div>
+          </article>
+
+          <article class="reel-card" data-reel="1">
+            <div class="reel-video-box">
+              <video controls playsinline webkit-playsinline x5-video-player-type="h5" preload="metadata" poster="./assets/images/work_02_thumb.jpg">
+                <source src="./assets/videos/work_02.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <div class="reel-meta">
+              <div class="reel-meta-top">
+                <h3>02 灵感卡阵</h3>
+                <span class="reel-badge">AE · Blender</span>
+              </div>
+              <p>35mm 胶片与实拍卡阵三维空间排布，直观呈现多元影调风格。</p>
+            </div>
+          </article>
+
+          <article class="reel-card" data-reel="2">
+            <div class="reel-video-box">
+              <video controls playsinline webkit-playsinline x5-video-player-type="h5" preload="metadata" poster="./assets/images/work_03_thumb.jpg">
+                <source src="./assets/videos/work_03.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <div class="reel-meta">
+              <div class="reel-meta-top">
+                <h3>03 暗房取景</h3>
+                <span class="reel-badge">AE · Blender</span>
+              </div>
+              <p>暗场胶片流与三维悬浮机身结合，演绎双点实时构图校准体验。</p>
+            </div>
+          </article>
+
+          <article class="reel-card" data-reel="3">
+            <div class="reel-video-box">
+              <video controls playsinline webkit-playsinline x5-video-player-type="h5" preload="metadata" poster="./assets/images/work_04_thumb.jpg">
+                <source src="./assets/videos/work_04.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <div class="reel-meta">
+              <div class="reel-meta-top">
+                <h3>04 质感镜头</h3>
+                <span class="reel-badge">AE · Blender</span>
+              </div>
+              <p>微距浅景深镜头聚焦红点快门刻度，不用懂参数抬手就有质感。</p>
+            </div>
+          </article>
+
+          <article class="reel-card" data-reel="4">
+            <div class="reel-video-box">
+              <video controls playsinline webkit-playsinline x5-video-player-type="h5" preload="metadata" poster="./assets/images/work_05_thumb.jpg">
+                <source src="./assets/videos/work_05.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <div class="reel-meta">
+              <div class="reel-meta-top">
+                <h3>05 灵感配方</h3>
+                <span class="reel-badge">AE · Blender</span>
+              </div>
+              <p>三维胶片配方卡飞入取景灵感库，完整呈现滤镜收藏与复用流程。</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="reel-controls">
+          <div class="reel-tabs">
+            <button class="reel-tab active" data-goto="0">01 一秒对齐</button>
+            <button class="reel-tab" data-goto="1">02 灵感卡阵</button>
+            <button class="reel-tab" data-goto="2">03 暗房取景</button>
+            <button class="reel-tab" data-goto="3">04 质感镜头</button>
+            <button class="reel-tab" data-goto="4">05 灵感配方</button>
+          </div>
+        </div>
+        <div class="swipe-hint">左右轻滑或点选卡片切换 · 播完自动连播下一条</div>
+      </div>
+    </section>
+
+    <!-- 02 · PRODUCT WEBSITE (poseline.app under PoseLine title, Clean Button on Right) -->
+    <section class="sec reveal-up" id="website">
+      <div class="sec-head-row">
+        <div>
+          <div class="sec-kicker">02 · PRODUCT WEBSITE</div>
+          <h2 class="sec-title">产品官网</h2>
+        </div>
+      </div>
+
+      <div class="showcase-row-card">
+        <div class="showcase-left">
+          <img class="unified-icon is-cover" src="./assets/images/poseline_icon.png" alt="PoseLine" />
+          <div class="showcase-title-group">
+            <h3>PoseLine</h3>
+            <a class="showcase-domain" href="https://poseline.app" target="_blank" rel="noopener">poseline.app</a>
+          </div>
+        </div>
+        <div class="showcase-right">
+          <div class="btn-col">
+            <a class="btn-pill" href="https://poseline.app" target="_blank" rel="noopener">进入 PoseLine 官网 ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · WECHAT STICKER PACK — 总秘Yoyo (Direct QR Code, No Redundant Button!) -->
+    <section class="sec reveal-up" id="emoji">
+      <div class="sec-head-row">
+        <div>
+          <div class="sec-kicker">03 · WECHAT STICKER PACK</div>
+          <h2 class="sec-title">微信上架表情包</h2>
+        </div>
+      </div>
+
+      <div class="showcase-row-card is-compact-row">
+        <div class="showcase-left">
+          <img class="unified-icon is-zoom" id="yoyo-avatar" src="./assets/images/yoyo_avatar.png" alt="总秘Yoyo" />
+          <div class="showcase-title-group">
+            <div class="showcase-title-line">
+              <h3>总秘Yoyo</h3>
+              <span class="mini-status">微信表情商店已上架</span>
+            </div>
+            <p class="showcase-sub">一个被爱填满的懒懒小企鹅</p>
+          </div>
+        </div>
+
+        <div class="showcase-right">
+          <div class="qr-direct-wrap">
+            <button type="button" class="qr-direct-btn" id="yoyo-qr-thumb" title="点击放大二维码">
+              <img src="./assets/images/yoyo_qr.png" alt="总秘Yoyo 二维码" />
+            </button>
+            <span class="qr-hint-line">微信内扫码即可</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · AI PORTRAITS (Premotio 3D "Rolls 卷轴" Motion + Copyright Notice!) -->
+    <section class="sec reveal-up" id="ai-art">
+      <div class="sec-head-row">
+        <div>
+          <div class="sec-kicker">04 · AI VISUAL GENERATION</div>
+          <h2 class="sec-title">AI 视觉生图</h2>
+        </div>
+        <span class="sec-counter" id="ai-counter">01 / 05</span>
+      </div>
+      <p class="sec-note">结合人物一致性控制与胶片光影工作流生成的原创角色人像系列，点击主卡可全屏查看高清细节。</p>
+
+      <div class="light-stage-wrap" id="ai-stage">
+        <div class="stage-deck" id="ai-deck">
+          <article class="roll-card is-active" data-ai="0">
+            <div class="roll-photo-box">
+              <img src="./assets/images/ai_01.jpg" alt="AI 视觉角色 01" loading="lazy" />
+            </div>
+            <div class="reel-meta">
+              <div class="reel-meta-top">
+                <h3>01 便利店午夜</h3>
+                <span class="reel-badge">AI 生图 · 已申请版权</span>
+              </div>
+              <p>绿调荧光灯与复古胶片颗粒质感，还原自然抓拍情绪。</p>
+            </div>
+          </article>
+
+          <article class="roll-card" data-ai="1">
+            <div class="roll-photo-box">
+              <img src="./assets/images/ai_02.jpg" alt="AI 视觉角色 02" loading="lazy" />
+            </div>
+            <div class="reel-meta">
+              <div class="reel-meta-top">
+                <h3>02 电梯镜面</h3>
+                <span class="reel-badge">AI 生图 · 已申请版权</span>
+              </div>
+              <p>暖金金属反射与高一致性人物特征控制，呈现松弛随拍氛围。</p>
+            </div>
+          </article>
+
+          <article class="roll-card" data-ai="2">
+            <div class="roll-photo-box">
+              <img src="./assets/images/ai_03.jpg" alt="AI 视觉角色 03" loading="lazy" />
+            </div>
+            <div class="reel-meta">
+              <div class="reel-meta-top">
+                <h3>03 午后烘焙</h3>
+                <span class="reel-badge">AI 生图 · 已申请版权</span>
+              </div>
+              <p>日系柔和自然光与前景景深层次，兼顾细腻肤质与织物纹理。</p>
+            </div>
+          </article>
+
+          <article class="roll-card" data-ai="3">
+            <div class="roll-photo-box">
+              <img src="./assets/images/ai_04.jpg" alt="AI 视觉角色 04" loading="lazy" />
+            </div>
+            <div class="reel-meta">
+              <div class="reel-meta-top">
+                <h3>04 站台微光</h3>
+                <span class="reel-badge">AI 生图 · 已申请版权</span>
+              </div>
+              <p>冷青城市夜色与电影感侧面逆光，强化角色叙事张力。</p>
+            </div>
+          </article>
+
+          <article class="roll-card" data-ai="4">
+            <div class="roll-photo-box">
+              <img src="./assets/images/ai_05.jpg" alt="AI 视觉角色 05" loading="lazy" />
+            </div>
+            <div class="reel-meta">
+              <div class="reel-meta-top">
+                <h3>05 街角拿铁</h3>
+                <span class="reel-badge">AI 生图 · 已申请版权</span>
+              </div>
+              <p>浅暖冬日街景与杂志生活感构图，精准还原光影与穿搭细节。</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="reel-controls">
+          <div class="reel-tabs" id="ai-tabs">
+            <button class="reel-tab active" data-ai-goto="0">01 便利店</button>
+            <button class="reel-tab" data-ai-goto="1">02 电梯镜面</button>
+            <button class="reel-tab" data-ai-goto="2">03 午后烘焙</button>
+            <button class="reel-tab" data-ai-goto="3">04 站台微光</button>
+            <button class="reel-tab" data-ai-goto="4">05 街角拿铁</button>
+          </div>
+        </div>
+        <div class="swipe-hint">左右轻滑卷轴切换 · 点击当前卡片放大查看原图</div>
+      </div>
+
+      <div class="copyright-bar">
+        <span class="copyright-badge">已申请版权</span>
+        <span>本组原创虚拟角色形象均已申请版权保护，仅作个人作品集展示，未经授权禁止商用或转载。</span>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="foot reveal-up" id="contact">
+      <div class="foot-card">
+        <div class="foot-top">
+          <div>
+            <div class="foot-kicker">CONTACT · 联系我</div>
+            <h3 class="foot-title">期待与你交流</h3>
+          </div>
+          <div class="foot-actions">
+            <button type="button" class="contact-btn" data-copy="18052849529">
+              <span>18052849529</span>
+              <span class="copy-hint">点击复制</span>
+            </button>
+            <button type="button" class="contact-btn" data-copy="yokey119@outlook.com">
+              <span>yokey119@outlook.com</span>
+              <span class="copy-hint">点击复制</span>
+            </button>
+          </div>
+        </div>
+        <div class="foot-meta-row">
+          <span>杨烨宁 · 南京 · 2026 届计算机本科</span>
+          <a class="back-top" href="#top">回到顶部 ↑</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <div class="lightbox" id="lightbox"><img id="lb-img" src="" alt="" /><div class="lb-cap" id="lb-cap"></div></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // 1. Edge Scroll Ruler
+    const ruler = document.getElementById('edge-ruler');
+    const TICK_COUNT = 21;
+    const ticks = [];
+    for (let i = 0; i < TICK_COUNT; i++) {
+      const el = document.createElement('span');
+      el.className = 'ruler-tick' + (i % 5 === 0 ? ' major' : '');
+      ruler.appendChild(el);
+      ticks.push(el);
+    }
+
+    // 2. Hero 3D Tumbling Flight (Includes Video Stills + AI Portraits + Yoyo + PoseLine!)
+    const flightStage = document.getElementById('flight-stage');
+    const FLIGHT_ITEMS = [
+      { src: './assets/images/work_02_thumb.jpg', bx: -10, by:  -4, bz:  45, w: 98,  h: 132, rx:  10, ry: -14, rz:  -8, vx: 10, vy:  8, vrX: 14, vrY: 18, vrZ:  6, far: false },
+      { src: './assets/images/ai_01.jpg',         bx:  12, by:   2, bz:  28, w: 94,  h: 126, rx: -12, ry:  18, rz:  11, vx: -9, vy: -9, vrX: 16, vrY: 20, vrZ: -7, far: false },
+      { src: './assets/images/work_04_thumb.jpg', bx:  -2, by: -18, bz: -30, w: 112, h:  74, rx:  16, ry:  12, rz:  -6, vx:  8, vy:  9, vrX: 18, vrY: 16, vrZ:  5, far: false },
+      { src: './assets/images/work_01_thumb.jpg', bx: -34, by: -14, bz:  10, w: 90,  h: 122, rx:  14, ry: -24, rz: -14, vx: 11, vy:  7, vrX: 18, vrY: 22, vrZ:  8, far: false },
+      { src: './assets/images/ai_04.jpg',         bx:  35, by: -10, bz:  15, w: 92,  h: 124, rx: -16, ry:  26, rz:  14, vx:-10, vy:  9, vrX: 20, vrY: 20, vrZ: -8, far: false },
+      { src: './assets/images/yoyo_avatar.png',   bx: -22, by:  14, bz:  30, w: 84,  h:  84, rx: -10, ry:  20, rz: -16, vx:  9, vy:-10, vrX: 18, vrY: 22, vrZ: 10, far: false },
+      { src: './assets/images/ai_05.jpg',         bx:  26, by:  16, bz: -40, w: 90,  h: 118, rx:  20, ry: -22, rz:  16, vx: -8, vy: 10, vrX: 22, vrY: 18, vrZ: -9, far: true  },
+      { src: './assets/images/poseline_icon.png', bx:   2, by:  18, bz: -75, w: 78,  h:  78, rx:  24, ry: -16, rz:  20, vx:-10, vy:  8, vrX: 24, vrY: 22, vrZ:-12, far: true  },
+      { src: './assets/images/work_05_thumb.jpg', bx: -36, by:  24, bz: -55, w: 88,  h: 118, rx: -22, ry: -18, rz:  18, vx: 10, vy: -7, vrX: 20, vrY: 24, vrZ:-10, far: true  },
+      { src: './assets/images/ai_03.jpg',         bx:  36, by:  26, bz: -20, w: 88,  h: 116, rx:  14, ry:  28, rz: -12, vx: -9, vy: -8, vrX: 18, vrY: 22, vrZ:  9, far: false }
+    ];
+
+    const flyNodes = FLIGHT_ITEMS.map((cfg, idx) => {
+      const el = document.createElement('div');
+      el.className = 'fly-card' + (cfg.far ? ' is-far' : '');
+      const img = document.createElement('img');
+      img.src = cfg.src; img.alt = '';
+      el.appendChild(img);
+      flightStage.appendChild(el);
+      return { el, cfg, phase: idx * 0.85 };
+    });
+
+    const startTime = performance.now();
+    let inputX = 0, inputY = 0, smoothX = 0, smoothY = 0;
+    let gyroBound = false, baseBeta = null, baseGamma = null;
+
+    window.addEventListener('pointermove', e => {
+      if (e.pointerType === 'mouse') {
+        inputX = (e.clientX / window.innerWidth - 0.5) * 2;
+        inputY = (e.clientY / window.innerHeight - 0.5) * 2;
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchmove', e => {
+      if (!gyroBound && e.touches[0]) {
+        inputX = (e.touches[0].clientX / window.innerWidth - 0.5) * 2;
+        inputY = (e.touches[0].clientY / window.innerHeight - 0.5) * 2;
+      }
+    }, { passive: true });
+
+    function bindGyro() {
+      if (gyroBound) return;
+      gyroBound = true;
+      window.addEventListener('deviceorientation', e => {
+        if (e.gamma == null || e.beta == null) return;
+        if (baseBeta === null) { baseBeta = e.beta; baseGamma = e.gamma; }
+        inputX = Math.max(-35, Math.min(35, e.gamma - baseGamma)) / 26;
+        inputY = Math.max(-35, Math.min(35, e.beta - baseBeta)) / 26;
+      }, true);
+    }
+    if (typeof DeviceOrientationEvent !== 'undefined') {
+      if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+        const unlock = async () => {
+          try { if (await DeviceOrientationEvent.requestPermission() === 'granted') bindGyro(); } catch {}
+        };
+        window.addEventListener('touchstart', unlock, { once: true, passive: true });
+        window.addEventListener('click', unlock, { once: true });
+      } else bindGyro();
+    }
+
+    function renderFlight(now) {
+      const scrollY = window.scrollY;
+      const vh = window.innerHeight || 760;
+      const vw = window.innerWidth || 390;
+
+      if (scrollY < vh * 1.25) {
+        const elapsed = (now - startTime) / 1000;
+        const rawEntry = Math.min(1, elapsed / 1.35);
+        const entry = 1 - Math.pow(1 - rawEntry, 4);
+        const scrollRatio = Math.min(1.4, scrollY / vh);
+
+        smoothX += (inputX - smoothX) * 0.08;
+        smoothY += (inputY - smoothY) * 0.08;
+        const sizeScale = vw >= 820 ? 1.34 : (vw >= 420 ? 1.0 : 0.86);
+
+        flyNodes.forEach(({ el, cfg, phase }) => {
+          const w = cfg.w * sizeScale, h = cfg.h * sizeScale;
+          el.style.width = w + 'px'; el.style.height = h + 'px';
+          const depthFactor = cfg.far ? 20 : 44;
+          const burst = 0.16 + 0.84 * entry + scrollRatio * 0.88;
+          const driftX = Math.sin(elapsed * 0.54 + phase) * cfg.vx;
+          const driftY = Math.cos(elapsed * 0.44 + phase * 1.3) * cfg.vy;
+
+          const x = (cfg.bx / 100) * vw * burst + driftX + smoothX * depthFactor - w / 2;
+          const y = (cfg.by / 100) * vh * burst + driftY - scrollY * (cfg.far ? 0.28 : 0.52) + smoothY * depthFactor - h / 2;
+          const z = cfg.bz - (1 - entry) * 240 + scrollRatio * 170;
+
+          const rx = cfg.rx + Math.sin(elapsed * 0.68 + phase) * cfg.vrX - smoothY * 22 + (1 - entry) * 135 + scrollRatio * 105;
+          const ry = cfg.ry + Math.cos(elapsed * 0.60 + phase) * cfg.vrY + smoothX * 26 + (1 - entry) * -115 + scrollRatio * (cfg.bx >= 0 ? 80 : -80);
+          const rz = cfg.rz + Math.sin(elapsed * 0.40 + phase) * cfg.vrZ + smoothX * 8 + scrollRatio * (cfg.bx >= 0 ? 38 : -38);
+
+          const sc = (0.36 + 0.64 * entry) * (1 - scrollRatio * 0.10);
+          const op = Math.max(0, Math.min(1, rawEntry * 1.8) * (1 - Math.max(0, scrollRatio - 0.50) * 1.35));
+
+          el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) rotateZ(${rz.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+          el.style.opacity = op.toFixed(3);
+        });
+      }
+      requestAnimationFrame(renderFlight);
+    }
+    requestAnimationFrame(renderFlight);
+
+    // 3. Top Nav -> Left Side Nav Handoff + Active Section Tracking
+    const navWrap = document.getElementById('nav-wrap');
+    const sideNav = document.getElementById('side-nav');
+    const sideLinks = Array.from(sideNav.querySelectorAll('a[data-sec]'));
+    const videosSec = document.getElementById('videos');
+    const sectionIds = ['top', 'videos', 'website', 'emoji', 'ai-art', 'contact'];
+    const sectionEls = sectionIds.map(id => document.getElementById(id));
+
+    function onScroll() {
+      const y = window.scrollY;
+      const vh = window.innerHeight || 760;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+      const pct = Math.min(1, Math.max(0, y / maxScroll));
+      const activeIdx = Math.round(pct * (TICK_COUNT - 1));
+      ticks.forEach((t, i) => t.classList.toggle('active', i === activeIdx));
+
+      const threshold = Math.max(240, (videosSec ? videosSec.offsetTop : vh) - vh * 0.35);
+      const pastHero = y >= threshold;
+      navWrap.classList.toggle('is-hidden', pastHero);
+      sideNav.classList.toggle('is-visible', pastHero);
+
+      let currentSec = 'top';
+      const probe = y + vh * 0.38;
+      sectionEls.forEach((el, idx) => {
+        if (el && el.offsetTop <= probe) currentSec = sectionIds[idx];
+      });
+      if (y + vh >= document.documentElement.scrollHeight - 40) currentSec = 'contact';
+      sideLinks.forEach(a => a.classList.toggle('active', a.dataset.sec === currentSec));
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // 4. Upward 3D Scroll Reveal
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('is-in'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal-up').forEach(el => io.observe(el));
+
+    // 5. Section 01 — "Fields 场域" 5 Videos + Auto-Advance Next Video on Ended!
+    const vCards = Array.from(document.querySelectorAll('.reel-card'));
+    const vTabs = Array.from(document.querySelectorAll('.reel-tab[data-goto]'));
+    const reelCounter = document.getElementById('reel-counter');
+    let currentReel = 0;
+
+    function pauseAllExcept(idx) {
+      vCards.forEach((c, i) => {
+        const v = c.querySelector('video');
+        if (v && i !== idx && !v.paused) v.pause();
+      });
+    }
+
+    function layoutFields(autoPlayActive = false) {
+      const n = vCards.length;
+      const half = Math.floor(n / 2);
+      const isDesktop = window.innerWidth >= 820;
+
+      vCards.forEach((card, i) => {
+        let d = i - currentReel;
+        if (d > half) d -= n;
+        if (d < -half) d += n;
+        const absD = Math.abs(d);
+        const isActive = d === 0;
+        card.classList.toggle('is-active', isActive);
+
+        const baseX = isDesktop ? 235 : 102;
+        const tx = d * baseX * (absD === 2 ? 0.78 : 1);
+        const ty = isActive ? 0 : (d < 0 ? -24 * absD : 24 * absD);
+        const tz = isActive ? 30 : (absD === 1 ? -190 : -340);
+        const rx = d * 8, ry = d * -14;
+        const sc = isActive ? 1 : (absD === 1 ? 0.76 : 0.58);
+        const op = isActive ? 1 : (absD === 1 ? 0.56 : 0.22);
+        const blur = isActive ? 0 : (absD === 1 ? 1.8 : 3.2);
+
+        card.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`;
+        card.style.opacity = op;
+        card.style.filter = blur ? `blur(${blur}px)` : 'none';
+        card.style.zIndex = 30 - absD * 10 + (d > 0 ? 1 : 0);
+      });
+
+      vTabs.forEach((t, i) => {
+        const active = i === currentReel;
+        t.classList.toggle('active', active);
+        if (active) t.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      });
+      reelCounter.textContent = `0${currentReel + 1} / 0${n}`;
+      pauseAllExcept(currentReel);
+
+      if (autoPlayActive) {
+        const activeVid = vCards[currentReel].querySelector('video');
+        if (activeVid) {
+          activeVid.currentTime = 0;
+          activeVid.play().catch(() => {});
+        }
+      }
+    }
+
+    // Auto-jump to next video and play smoothly when current finishes!
+    vCards.forEach((card, i) => {
+      const vid = card.querySelector('video');
+      if (vid) {
+        vid.addEventListener('ended', () => {
+          currentReel = (i + 1) % vCards.length;
+          layoutFields(true);
+        });
+      }
+      card.addEventListener('click', () => {
+        if (i !== currentReel) { currentReel = i; layoutFields(false); }
+      });
+    });
+
+    vTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        currentReel = Number(tab.dataset.goto);
+        layoutFields(false);
+      });
+    });
+
+    function bindHorizontalSwipe(el, onStep) {
+      let sx = 0, sy = 0;
+      el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      el.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - sx;
+        const dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) onStep(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    }
+    bindHorizontalSwipe(document.getElementById('kinetic-stage'), dir => {
+      currentReel = (currentReel + dir + vCards.length) % vCards.length;
+      layoutFields(false);
+    });
+
+    // 6. Section 04 — Premotio "Rolls 卷轴" 3D Cylindrical Drum Roll for 5 AI Portraits!
+    const aiCards = Array.from(document.querySelectorAll('.roll-card'));
+    const aiTabs = Array.from(document.querySelectorAll('.reel-tab[data-ai-goto]'));
+    const aiCounter = document.getElementById('ai-counter');
+    let currentAi = 0;
+
+    function layoutRolls() {
+      const n = aiCards.length;
+      const half = Math.floor(n / 2);
+      const isDesktop = window.innerWidth >= 820;
+
+      aiCards.forEach((card, i) => {
+        let d = i - currentAi;
+        if (d > half) d -= n;
+        if (d < -half) d += n;
+        const absD = Math.abs(d);
+        const isActive = d === 0;
+        card.classList.toggle('is-active', isActive);
+
+        // 3D cylindrical drum roll curve
+        const stepX = isDesktop ? 230 : 104;
+        const tx = d * stepX * (absD === 2 ? 0.72 : 1);
+        const ty = absD * (absD === 1 ? 12 : 28);
+        const tz = isActive ? 0 : (absD === 1 ? -160 : -320);
+        const ry = d * -30;
+        const rx = isActive ? 0 : (absD === 1 ? 7 : 12);
+        const sc = isActive ? 1 : (absD === 1 ? 0.84 : 0.66);
+        const op = isActive ? 1 : (absD === 1 ? 0.58 : 0.22);
+        const blur = isActive ? 0 : (absD === 1 ? 1.2 : 2.6);
+
+        card.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotateY(${ry}deg) rotateX(${rx}deg) scale(${sc})`;
+        card.style.opacity = op;
+        card.style.filter = blur ? `blur(${blur}px)` : 'none';
+        card.style.zIndex = 30 - absD * 10 + (d > 0 ? 1 : 0);
+      });
+
+      aiTabs.forEach((t, i) => {
+        const active = i === currentAi;
+        t.classList.toggle('active', active);
+        if (active) t.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      });
+      aiCounter.textContent = `0${currentAi + 1} / 0${n}`;
+    }
+
+    aiTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        currentAi = Number(tab.dataset.aiGoto);
+        layoutRolls();
+      });
+    });
+
+    bindHorizontalSwipe(document.getElementById('ai-stage'), dir => {
+      currentAi = (currentAi + dir + aiCards.length) % aiCards.length;
+      layoutRolls();
+    });
+
+    window.addEventListener('resize', () => { layoutFields(false); layoutRolls(); });
+    layoutFields(false);
+    layoutRolls();
+
+    // 7. Lightbox (Yoyo QR / Avatar + AI Portraits)
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lb-img');
+    const lbCap = document.getElementById('lb-cap');
+    function openLb(src, cap, isPhoto = false) {
+      lbImg.src = src;
+      lbCap.textContent = cap;
+      lb.classList.toggle('is-photo', isPhoto);
+      lb.classList.add('open');
+    }
+    const showYoyoQr = () => openLb('./assets/images/yoyo_qr.png', '微信内长按识别或扫码，直达「总秘Yoyo」表情商店', false);
+    document.getElementById('yoyo-qr-thumb').addEventListener('click', showYoyoQr);
+    document.getElementById('yoyo-avatar').addEventListener('click', () => openLb('./assets/images/yoyo_avatar.png', '总秘Yoyo · 原创微信表情包', false));
+
+    aiCards.forEach((card, i) => {
+      card.addEventListener('click', () => {
+        if (i !== currentAi) {
+          currentAi = i;
+          layoutRolls();
+        } else {
+          const img = card.querySelector('img');
+          const title = card.querySelector('h3').textContent;
+          openLb(img.src, title + ' · 原创角色已申请版权（轻触关闭）', true);
+        }
+      });
+    });
+    lb.addEventListener('click', () => lb.classList.remove('open'));
+
+    // 8. Smooth scroll-to-top + Copy contact pills
+    document.querySelectorAll('a[href="#top"]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    document.querySelectorAll('[data-copy]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const val = btn.dataset.copy;
+        try { await navigator.clipboard.writeText(val); } catch {
+          const ta = document.createElement('textarea');
+          ta.value = val; document.body.appendChild(ta); ta.select();
+          document.execCommand('copy'); ta.remove();
+        }
+        btn.classList.add('is-copied');
+        const hint = btn.querySelector('.copy-hint');
+        if (hint) hint.textContent = '已复制 ✓';
+        setTimeout(() => {
+          btn.classList.remove('is-copied');
+          if (hint) hint.textContent = '点击复制';
+        }, 1600);
+        toast.textContent = '已复制：' + val;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      });
+    });
+  </script>
+</body>
+</html>
