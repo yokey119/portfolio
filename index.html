@@ -614,8 +614,8 @@
 
   <!-- Left-Edge Floating Navigation Dock -->
   <nav class="side-nav" id="side-nav" aria-label="侧边导航">
-    <a href="#top" data-sec="top"><span class="sn-dot"></span><span class="sn-label">顶部</span><span class="sn-short">顶</span></a>
-    <a href="#videos" data-sec="videos" class="active"><span class="sn-dot"></span><span class="sn-label">01 视频</span><span class="sn-short">01</span></a>
+    <a href="#top" data-sec="top" class="active"><span class="sn-dot"></span><span class="sn-label">顶部</span><span class="sn-short">顶</span></a>
+    <a href="#videos" data-sec="videos"><span class="sn-dot"></span><span class="sn-label">01 视频</span><span class="sn-short">01</span></a>
     <a href="#website" data-sec="website"><span class="sn-dot"></span><span class="sn-label">02 官网</span><span class="sn-short">02</span></a>
     <a href="#emoji" data-sec="emoji"><span class="sn-dot"></span><span class="sn-label">03 表情</span><span class="sn-short">03</span></a>
     <a href="#ai-art" data-sec="ai-art"><span class="sn-dot"></span><span class="sn-label">04 AI 图</span><span class="sn-short">04</span></a>
@@ -946,6 +946,20 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    // Always open cleanly at the very top (prevent browser/scrollIntoView vertical jump)
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (!location.hash) window.scrollTo(0, 0);
+
+    // Helper: center active pill strictly inside its own horizontal scroller (never scrolls the page!)
+    function centerPillHorizontally(pill) {
+      const box = pill && pill.parentElement;
+      if (!box) return;
+      const targetLeft = pill.offsetLeft - (box.clientWidth - pill.clientWidth) / 2;
+      box.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    }
+
+    let userInteracted = false;
+
     // 1. Edge Scroll Ruler
     const ruler = document.getElementById('edge-ruler');
     const TICK_COUNT = 21;
@@ -1144,7 +1158,7 @@
       vTabs.forEach((t, i) => {
         const active = i === currentReel;
         t.classList.toggle('active', active);
-        if (active) t.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        if (active && userInteracted) centerPillHorizontally(t);
       });
       reelCounter.textContent = `0${currentReel + 1} / 0${n}`;
       pauseAllExcept(currentReel);
@@ -1232,7 +1246,7 @@
       aiTabs.forEach((t, i) => {
         const active = i === currentAi;
         t.classList.toggle('active', active);
-        if (active) t.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        if (active && userInteracted) centerPillHorizontally(t);
       });
       aiCounter.textContent = `0${currentAi + 1} / 0${n}`;
     }
@@ -1252,6 +1266,8 @@
     window.addEventListener('resize', () => { layoutFields(false); layoutRolls(); });
     layoutFields(false);
     layoutRolls();
+    userInteracted = true;
+    window.addEventListener('load', () => { if (!location.hash) window.scrollTo(0, 0); });
 
     // 7. Lightbox (Yoyo QR / Avatar + AI Portraits)
     const lb = document.getElementById('lightbox');
